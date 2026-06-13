@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explorer OS — Ashraf</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // Shared ecosystem config — same Supabase board as Monkey Mind.
+  window.MMS_CONFIG = {
+    SUPABASE_URL: "https://pfssmqdeymyprgztjamb.supabase.co",
+    SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmc3NtcWRleW15cHJnenRqYW1iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExOTc0MDksImV4cCI6MjA5Njc3MzQwOX0.PvZx8nBJ3ajDtBo6-bqxf-ckv1ZTnln6nfmpPn_lORo"
+  };
+  // URL of the Monkey Mind tool, for seamless navigation.
+  window.MONKEY_MIND_URL = "https://ashrafnaser.github.io/monkey-mind/monkey-mind-system.html";
+</script>
+<style>
+ *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ :root {
+   --night: #0A0E1A;
+   --deep: #111827;
+   --ocean: #1B3A5C;
+   --sand: #C4956A;
+   --gold: #E8B86D;
+   --dust: #8B7355;
+   --sky: #E8F4F8;
+   --text: #D4CFC8;
+   --muted: #5A5550;
+   --card: #13192A;
+   --border: #1E2535;
+ }
+ html, body {
+   min-height: 100vh;
+   background: var(--night);
+   color: var(--text);
+   font-family: 'Inter', sans-serif;
+   overflow-x: hidden;
+ }
+ /* HORIZON */
+ .horizon {
+   position: relative;
+   width: 100%;
+   height: 120px;
+   overflow: hidden;
+   flex-shrink: 0;
+ }
+ .horizon-sky {
+   position: absolute;
+   inset: 0;
+   background: linear-gradient(180deg, #060912 0%, #0D1B35 60%, #1B3A5C 100%);
+ }
+ .horizon-line {
+   position: absolute;
+   bottom: 28px;
+   left: 0;
+   right: 0;
+   height: 1px;
+   background: linear-gradient(90deg, transparent 0%, var(--gold) 20%, var(--sand) 50%, var(--gold) 80%, transparent 100%);
+   opacity: 0.6;
+ }
+ .horizon-glow {
+   position: absolute;
+   bottom: 20px;
+   left: 0;
+   right: 0;
+   height: 18px;
+   background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(232,184,109,0.18) 0%, transparent 100%);
+ }
+ .sun {
+   position: absolute;
+   bottom: 22px;
+   width: 14px;
+   height: 14px;
+   border-radius: 50%;
+   background: var(--gold);
+   box-shadow: 0 0 20px 6px rgba(232,184,109,0.4), 0 0 40px 12px rgba(232,184,109,0.15);
+   transform: translateX(-50%);
+   transition: left 0.5s ease;
+ }
+ .horizon-label {
+   position: absolute;
+   top: 16px;
+   left: 50%;
+   transform: translateX(-50%);
+   font-size: 10px;
+   letter-spacing: 3px;
+   color: var(--dust);
+   text-transform: uppercase;
+   font-weight: 500;
+   white-space: nowrap;
+ }
+ /* MAIN */
+ .container {
+   max-width: 420px;
+   margin: 0 auto;
+   padding: 0 20px 100px;
+ }
+ /* DAYS REMAINING — the one big number */
+ .freedom-block {
+   text-align: center;
+   padding: 28px 0 24px;
+   border-bottom: 1px solid var(--border);
+   margin-bottom: 24px;
+ }
+ .freedom-label {
+   font-size: 10px;
+   letter-spacing: 3px;
+   color: var(--dust);
+   text-transform: uppercase;
+   margin-bottom: 8px;
+ }
+ .freedom-number {
+   font-family: 'Playfair Display', serif;
+   font-size: 72px;
+   font-weight: 700;
+   color: var(--gold);
+   line-height: 1;
+   letter-spacing: -2px;
+ }
+ .freedom-sub {
+   font-size: 12px;
+   color: var(--muted);
+   margin-top: 6px;
+   letter-spacing: 1px;
+ }
+ .freedom-date {
+   font-size: 11px;
+   color: var(--dust);
+   margin-top: 4px;
+   font-style: italic;
+   font-family: 'Playfair Display', serif;
+ }
+ /* PROGRESS HORIZON BAR */
+ .progress-wrap {
+   margin-bottom: 28px;
+ }
+ .progress-meta {
+   display: flex;
+   justify-content: space-between;
+   font-size: 10px;
+   color: var(--muted);
+   letter-spacing: 1px;
+   margin-bottom: 8px;
+   text-transform: uppercase;
+ }
+ .progress-track {
+   height: 3px;
+   background: var(--border);
+   border-radius: 2px;
+   overflow: visible;
+   position: relative;
+ }
+ .progress-fill {
+   height: 100%;
+   background: linear-gradient(90deg, var(--ocean), var(--sand), var(--gold));
+   border-radius: 2px;
+   position: relative;
+   transition: width 1s ease;
+ }
+ .progress-dot {
+   position: absolute;
+   right: -4px;
+   top: 50%;
+   transform: translateY(-50%);
+   width: 8px;
+   height: 8px;
+   border-radius: 50%;
+   background: var(--gold);
+   box-shadow: 0 0 8px rgba(232,184,109,0.6);
+ }
+ /* PHASE */
+ .phase-card {
+   background: var(--card);
+   border: 1px solid var(--border);
+   border-radius: 12px;
+   padding: 16px 18px;
+   margin-bottom: 20px;
+   border-left: 3px solid var(--ocean);
+ }
+ .phase-eyebrow {
+   font-size: 9px;
+   letter-spacing: 2.5px;
+   color: var(--dust);
+   text-transform: uppercase;
+   margin-bottom: 4px;
+ }
+ .phase-name {
+   font-size: 15px;
+   font-weight: 600;
+   color: var(--sky);
+   margin-bottom: 4px;
+ }
+ .phase-desc {
+   font-size: 12px;
+   color: var(--muted);
+   line-height: 1.5;
+ }
+ /* DAILY CHECK — the 30 second ritual */
+ .ritual-title {
+   font-size: 10px;
+   letter-spacing: 3px;
+   color: var(--dust);
+   text-transform: uppercase;
+   margin-bottom: 14px;
+ }
+ .mode-toggle {
+   display: flex;
+   gap: 8px;
+   margin-bottom: 20px;
+ }
+ .mode-btn {
+   flex: 1;
+   background: var(--card);
+   border: 1px solid var(--border);
+   border-radius: 8px;
+   color: var(--muted);
+   font-size: 12px;
+   font-weight: 600;
+   padding: 10px;
+   cursor: pointer;
+   transition: all 0.2s;
+   font-family: 'Inter', sans-serif;
+   letter-spacing: 0.5px;
+ }
+ .mode-btn.active {
+   background: var(--ocean);
+   border-color: var(--sand);
+   color: var(--sky);
+ }
+ .ritual-question {
+   font-family: 'Playfair Display', serif;
+   font-size: 17px;
+   color: var(--sky);
+   line-height: 1.5;
+   margin-bottom: 14px;
+   font-style: italic;
+   min-height: 52px;
+ }
+ .ritual-input {
+   width: 100%;
+   background: var(--card);
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   padding: 14px;
+   color: var(--text);
+   font-size: 14px;
+   font-family: 'Inter', sans-serif;
+   resize: none;
+   min-height: 80px;
+   outline: none;
+   transition: border-color 0.2s;
+   line-height: 1.6;
+ }
+ .ritual-input:focus {
+   border-color: var(--dust);
+ }
+ .ritual-input::placeholder {
+   color: var(--muted);
+   font-style: italic;
+ }
+ .save-btn {
+   width: 100%;
+   margin-top: 10px;
+   background: transparent;
+   border: 1px solid var(--sand);
+   border-radius: 10px;
+   color: var(--sand);
+   font-size: 13px;
+   font-weight: 600;
+   padding: 12px;
+   cursor: pointer;
+   font-family: 'Inter', sans-serif;
+   letter-spacing: 1px;
+   text-transform: uppercase;
+   transition: all 0.2s;
+ }
+ .save-btn:hover {
+   background: var(--sand);
+   color: var(--night);
+ }
+ /* ENTRIES LOG */
+ .log-section {
+   margin-top: 32px;
+ }
+ .log-title {
+   font-size: 10px;
+   letter-spacing: 3px;
+   color: var(--muted);
+   text-transform: uppercase;
+   margin-bottom: 14px;
+ }
+ .log-entry {
+   border-left: 2px solid var(--border);
+   padding: 0 0 16px 14px;
+   margin-bottom: 4px;
+   position: relative;
+ }
+ .log-entry::before {
+   content: '';
+   position: absolute;
+   left: -4px;
+   top: 6px;
+   width: 6px;
+   height: 6px;
+   border-radius: 50%;
+   background: var(--dust);
+ }
+ .log-entry.morning::before { background: var(--gold); }
+ .log-entry.evening::before { background: var(--ocean); border: 1px solid var(--sand); }
+ .log-meta {
+   font-size: 10px;
+   color: var(--muted);
+   margin-bottom: 4px;
+   letter-spacing: 0.5px;
+ }
+ .log-text {
+   font-size: 13px;
+   color: var(--text);
+   line-height: 1.5;
+ }
+ /* PILLARS */
+ .pillars-section {
+   margin-top: 32px;
+ }
+ .pillar-row {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   padding: 12px 0;
+   border-bottom: 1px solid var(--border);
+ }
+ .pillar-row:last-child { border-bottom: none; }
+ .pillar-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+ .pillar-info { flex: 1; }
+ .pillar-name {
+   font-size: 13px;
+   font-weight: 600;
+   color: var(--sky);
+   margin-bottom: 2px;
+ }
+ .pillar-note {
+   font-size: 11px;
+   color: var(--muted);
+ }
+ .pillar-check {
+   width: 22px;
+   height: 22px;
+   border-radius: 50%;
+   border: 1.5px solid var(--muted);
+   background: transparent;
+   cursor: pointer;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 11px;
+   color: transparent;
+   transition: all 0.2s;
+   flex-shrink: 0;
+ }
+ .pillar-check.done {
+   border-color: var(--gold);
+   background: var(--gold);
+   color: var(--night);
+ }
+ /* TOAST */
+ .toast {
+   position: fixed;
+   bottom: 24px;
+   left: 50%;
+   transform: translateX(-50%) translateY(80px);
+   background: var(--card);
+   border: 1px solid var(--sand);
+   border-radius: 10px;
+   padding: 12px 20px;
+   font-size: 13px;
+   color: var(--sand);
+   transition: transform 0.3s ease;
+   z-index: 100;
+   white-space: nowrap;
+   letter-spacing: 0.5px;
+ }
+ .toast.show { transform: translateX(-50%) translateY(0); }
+ /* SECTION DIVIDER */
+ .divider {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   margin: 28px 0 20px;
+ }
+ .divider-line { flex: 1; height: 1px; background: var(--border); }
+ .divider-label { font-size: 9px; letter-spacing: 2.5px; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+ /* INBOX UNDER ANCHOR */
+ .pillar-block { padding: 14px 0; border-bottom: 1px solid var(--border); }
+ .pillar-block:last-child { border-bottom: none; }
+ .pillar-head { display: flex; align-items: center; gap: 12px; }
+ .pillar-head .pillar-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+ .pillar-head .pillar-info { flex: 1; }
+ .inbox-feed { margin: 10px 0 0 40px; display: flex; flex-direction: column; gap: 8px; }
+ .inbox-item {
+   display: flex; align-items: flex-start; gap: 10px;
+   background: rgba(27,58,92,0.18); border: 1px solid var(--border);
+   border-radius: 9px; padding: 10px 12px;
+ }
+ .inbox-item-text { flex: 1; font-size: 12.5px; color: var(--text); line-height: 1.45; }
+ .inbox-done {
+   flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+   border: 1.5px solid var(--dust); background: transparent; cursor: pointer;
+   color: transparent; font-size: 11px; display: flex; align-items: center; justify-content: center;
+   transition: all 0.2s;
+ }
+ .inbox-done:hover { border-color: var(--gold); color: var(--gold); }
+ .inbox-empty { font-size: 11px; color: var(--muted); font-style: italic; margin: 8px 0 0 40px; }
+ .inbox-count {
+   font-size: 10px; font-weight: 600; color: var(--gold);
+   background: rgba(232,184,109,0.12); border-radius: 999px; padding: 2px 8px; margin-left: 6px;
+ }
+ /* CROSS-TOOL NAV */
+ .tool-nav {
+   display: flex; gap: 8px; margin-bottom: 4px;
+ }
+ .tool-nav a, .tool-nav span {
+   flex: 1; text-align: center; text-decoration: none;
+   font-size: 11px; letter-spacing: 1px; padding: 9px; border-radius: 8px;
+   font-weight: 500; transition: all 0.2s;
+ }
+ .tool-nav .current { background: var(--card); border: 1px solid var(--sand); color: var(--sky); }
+ .tool-nav a { background: transparent; border: 1px solid var(--border); color: var(--dust); }
+ .tool-nav a:hover { border-color: var(--sand); color: var(--sand); }
+ /* SYNC BAR + GATE */
+ .sync-bar {
+   display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted);
+   margin-bottom: 18px; letter-spacing: 0.5px;
+ }
+ .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+ .sync-dot.ok { background: var(--gold); }
+ .sync-dot.busy { background: var(--sand); }
+ .sync-dot.err { background: #c4564a; }
+ .sync-bar button {
+   margin-left: auto; background: transparent; border: 1px solid var(--border);
+   color: var(--muted); font-size: 10px; padding: 4px 10px; border-radius: 6px;
+   cursor: pointer; letter-spacing: 1px; font-family: 'Inter', sans-serif;
+ }
+ .gate {
+   position: fixed; inset: 0; background: var(--night); z-index: 200;
+   display: flex; align-items: center; justify-content: center; padding: 24px;
+ }
+ .gate-card {
+   background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+   padding: 30px 26px; max-width: 360px; width: 100%; text-align: center;
+ }
+ .gate-card .gate-mark { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--gold); margin-bottom: 6px; }
+ .gate-card p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+ .gate-card input {
+   width: 100%; background: var(--night); border: 1px solid var(--border); border-radius: 10px;
+   padding: 13px; color: var(--text); font-size: 14px; font-family: 'Inter', sans-serif;
+   outline: none; margin-bottom: 12px; text-align: center; letter-spacing: 1px;
+ }
+ .gate-card input:focus { border-color: var(--sand); }
+ .gate-card button {
+   width: 100%; background: transparent; border: 1px solid var(--sand); border-radius: 10px;
+   color: var(--sand); font-size: 13px; font-weight: 600; padding: 13px; cursor: pointer;
+   font-family: 'Inter', sans-serif; letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s;
+ }
+ .gate-card button:hover { background: var(--sand); color: var(--night); }
+ .gate-err { color: #c4564a; font-size: 11px; min-height: 1.2em; margin-top: 10px; }
+</style>
+</head>
+<body>
+<!-- SYNC GATE -->
+<div class="gate" id="gate">
+ <div class="gate-card">
+   <div class="gate-mark">Explorer OS</div>
+   <p>Enter your sync code — the same one you use in Monkey Mind. It links your captured ideas to your anchors.</p>
+   <input type="text" id="gateCode" placeholder="your sync code" autocomplete="off">
+   <button id="gateBtn">Enter</button>
+   <div class="gate-err" id="gateErr"></div>
+ </div>
+</div>
+<!-- HORIZON -->
+<div class="horizon">
+<div class="horizon-sky"></div>
+<div class="horizon-glow"></div>
+<div class="horizon-line"></div>
+<div class="sun" id="sun"></div>
+<div class="horizon-label" id="horizonLabel">loading...</div>
+</div>
+<div class="container">
+<!-- CROSS-TOOL NAV -->
+<div class="tool-nav" style="margin-top:18px">
+<span class="current">⛵ Explorer OS</span>
+<a id="navMonkey" href="#">🐒 Monkey Mind →</a>
+</div>
+<!-- SYNC STATUS -->
+<div class="sync-bar">
+<span class="sync-dot" id="syncDot"></span>
+<span id="syncText">connecting…</span>
+<button id="syncSwitch">switch code</button>
+</div>
+<!-- FREEDOM COUNTDOWN -->
+<div class="freedom-block">
+<div class="freedom-label">Days to freedom</div>
+<div class="freedom-number" id="daysLeft">—</div>
+<div class="freedom-sub" id="pctDone">journey begun</div>
+<div class="freedom-date">Before you turn 33 · <span id="targetDate"></span></div>
+</div>
+<!-- PROGRESS BAR -->
+<div class="progress-wrap">
+<div class="progress-meta">
+<span>Today</span>
+<span id="progressPct">0%</span>
+<span>Free</span>
+</div>
+<div class="progress-track">
+<div class="progress-fill" id="progressFill" style="width:0%">
+<div class="progress-dot"></div>
+</div>
+</div>
+</div>
+<!-- CURRENT PHASE -->
+<div class="phase-card" id="phaseCard">
+<div class="phase-eyebrow">Current Phase</div>
+<div class="phase-name" id="phaseName">—</div>
+<div class="phase-desc" id="phaseDesc">—</div>
+</div>
+<!-- DAILY RITUAL -->
+<div class="divider">
+<div class="divider-line"></div>
+<div class="divider-label">30-second ritual</div>
+<div class="divider-line"></div>
+</div>
+<div class="mode-toggle">
+<button class="mode-btn active" id="btnMorning" onclick="setMode('morning')">🌅 Morning</button>
+<button class="mode-btn" id="btnEvening" onclick="setMode('evening')">🌙 Evening</button>
+</div>
+<div class="ritual-question" id="ritualQ"></div>
+<textarea class="ritual-input" id="ritualInput" placeholder="Write freely. No one grades this."></textarea>
+<button class="save-btn" onclick="saveEntry()">Log it →</button>
+<!-- TODAY'S PILLARS -->
+<div class="divider">
+<div class="divider-line"></div>
+<div class="divider-label">Today's anchors</div>
+<div class="divider-line"></div>
+</div>
+<div id="pillarsWrap"></div>
+<!-- LOG -->
+<div class="log-section" id="logSection" style="display:none">
+<div class="divider">
+<div class="divider-line"></div>
+<div class="divider-label">The journey so far</div>
+<div class="divider-line"></div>
+</div>
+<div id="logEntries"></div>
+</div>
+</div>
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const START_DATE = new Date('2026-06-13');
+const TARGET_DATE = new Date('2028-06-13'); // 24 months
+const TOTAL_DAYS = Math.round((TARGET_DATE - START_DATE) / 86400000);
+const PHASES = [
+ { name: "Foundation", range: [0, 120], color: "#1B3A5C", desc: "Land the better job. More money, less survival mode. Study with one goal only." },
+ { name: "Identity", range: [121, 300], color: "#8B7355", desc: "Start publishing. Your photos, your Cairo, your ocean. Build the body of work." },
+ { name: "First Money", range: [301, 480], color: "#C4956A", desc: "Something small earns something real. A print. A client. A product. Make it real." },
+ { name: "Scaling", range: [481, 660], color: "#E8B86D", desc: "Double down on what worked. Your dev skills build what the brand needs." },
+ { name: "The Decision", range: [661, 730], color: "#E8F4F8", desc: "Look at the numbers. Make the call. This is what you built toward." },
+];
+const PILLARS = [
+ { id: "gym", icon: "🏋️", name: "Gym", note: "Your ignition switch. Non-negotiable." },
+ { id: "job", icon: "💼", name: "Job Study", note: "Foundation phase — 90 min is enough." },
+ { id: "hustle", icon: "⚡", name: "Side Hustle", note: "One small thing shipped or built." },
+ { id: "create", icon: "📷", name: "Create something", note: "Photo, idea, a line written. Anything." },
+];
+const MORNING_QS = [
+ "What's the one thing that, if done today, moves you closer to free?",
+ "Who are you choosing to be today?",
+ "What would the 33-year-old explorer do with today?",
+ "What's one small thing you can finish — not start, finish?",
+ "What does today need from you?",
+];
+const EVENING_QS = [
+ "What actually moved today? Even small counts.",
+ "Where did you show up as the person you're becoming?",
+ "What tried to pull you off course — and did it win?",
+ "One thing you're proud of from today.",
+ "What does tomorrow's version of you need to know?",
+];
+// ── STATE ────────────────────────────────────────────────────────────────────
+let mode = 'morning';
+let entries = [];   // loaded from Supabase once connected
+let checks = {};    // loaded from Supabase once connected
+const todayKey = new Date().toISOString().slice(0, 10);
+
+// ── ECOSYSTEM: shared Monkey Mind board via Supabase ─────────────────────────
+const CODE_KEY = "mms.syncCode"; // same key Monkey Mind uses, so one code unlocks both
+const cfg = window.MMS_CONFIG || {};
+let sb = null, syncCode = null, board = { items: [] };
+// Which Monkey Mind tag feeds which anchor (matched case-insensitively).
+const PILLAR_TAGS = { gym: "Gym", job: "Job", hustle: "Hustle", create: "Create" };
+
+const dot = document.getElementById('syncDot');
+const syncText = document.getElementById('syncText');
+function syncStatus(cls, msg){ dot.className = 'sync-dot' + (cls ? ' ' + cls : ''); syncText.textContent = msg; }
+
+function inboxFor(pillarId){
+  const want = (PILLAR_TAGS[pillarId] || '').toLowerCase();
+  if (!want) return [];
+  // Surface live, un-actioned ideas: anything still in inbox/someday with this pillar tag.
+  return (board.items || []).filter(it =>
+    it.tag && it.tag.toLowerCase() === want &&
+    (it.bucket === 'inbox' || it.bucket === 'someday')
+  ).sort((a,b) => b.created - a.created);
+}
+
+async function loadBoard(){
+  if (!sb || !syncCode) return;
+  syncStatus('busy', 'syncing your ideas…');
+  try {
+    const { data, error } = await sb.from('boards').select('data').eq('code', syncCode).maybeSingle();
+    if (error) { syncStatus('err', 'sync error'); console.error(error); return; }
+    board = (data && data.data) ? data.data : { items: [] };
+    if (!board.items) board.items = [];
+    syncStatus('ok', 'ideas synced');
+    renderPillars();
+  } catch(e){ syncStatus('err', 'offline'); console.error(e); }
+}
+
+// Explorer's own data (journal + daily checks) lives in its own row, same table,
+// keyed "explorer:<code>" — separate from Monkey Mind's board so they never clash.
+function explorerKey(){ return 'explorer:' + syncCode; }
+let explorerSaveTimer = null;
+
+async function loadExplorerData(){
+  if (!sb || !syncCode) return;
+  try {
+    const { data, error } = await sb.from('boards').select('data').eq('code', explorerKey()).maybeSingle();
+    if (error) { console.error(error); return; }
+    if (data && data.data) {
+      entries = Array.isArray(data.data.entries) ? data.data.entries : [];
+      checks = (data.data.checks && typeof data.data.checks === 'object') ? data.data.checks : {};
+    } else {
+      entries = []; checks = {};
+    }
+    renderPillars();
+    renderLog();
+  } catch(e){ console.error(e); }
+}
+
+// Debounced save of journal + checks.
+function saveExplorerData(){
+  clearTimeout(explorerSaveTimer);
+  syncStatus('busy', 'saving…');
+  explorerSaveTimer = setTimeout(async () => {
+    if (!sb || !syncCode) return;
+    try {
+      const payload = { entries: entries.slice(0, 120), checks: checks };
+      const { error } = await sb.from('boards').upsert(
+        { code: explorerKey(), data: payload, updated_at: new Date().toISOString() },
+        { onConflict: 'code' }
+      );
+      if (error){ syncStatus('err', 'save failed'); console.error(error); return; }
+      syncStatus('ok', 'synced');
+    } catch(e){ syncStatus('err', 'offline'); console.error(e); }
+  }, 400);
+}
+
+// Mark a surfaced inbox idea as handled → move it to Do/done in the shared board.
+async function inboxDone(id){
+  // Optimistic UI: update + re-render immediately.
+  let it = (board.items || []).find(x => x.id === id);
+  if (!it) return;
+  it.bucket = 'do'; it.done = true;
+  renderPillars();
+  showToast('Moved to Done ✓');
+  try {
+    syncStatus('busy', 'saving…');
+    // Re-read the freshest board first so we don't overwrite a capture made elsewhere.
+    const { data } = await sb.from('boards').select('data').eq('code', syncCode).maybeSingle();
+    if (data && data.data && data.data.items) {
+      board = data.data;
+      const fresh = board.items.find(x => x.id === id);
+      if (fresh) { fresh.bucket = 'do'; fresh.done = true; }
+    }
+    const { error } = await sb.from('boards').upsert(
+      { code: syncCode, data: board, updated_at: new Date().toISOString() },
+      { onConflict: 'code' }
+    );
+    if (error){ syncStatus('err', 'save failed'); console.error(error); return; }
+    syncStatus('ok', 'ideas synced');
+    renderPillars();
+  } catch(e){ syncStatus('err', 'offline'); console.error(e); }
+}
+// ── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+ const now = new Date();
+ const daysPassed = Math.max(0, Math.round((now - START_DATE) / 86400000));
+ const daysLeft = Math.max(0, TOTAL_DAYS - daysPassed);
+ const pct = Math.min(100, (daysPassed / TOTAL_DAYS) * 100);
+ // Days countdown
+ document.getElementById('daysLeft').textContent = daysLeft.toLocaleString();
+ document.getElementById('targetDate').textContent = TARGET_DATE.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+ document.getElementById('progressPct').textContent = pct.toFixed(1) + '%';
+ document.getElementById('progressFill').style.width = Math.max(pct, 0.5) + '%';
+ if (daysPassed === 0) {
+   document.getElementById('pctDone').textContent = 'day one. the horizon is wide.';
+ } else {
+   document.getElementById('pctDone').textContent = `${daysPassed} days in · ${pct.toFixed(1)}% of the journey`;
+ }
+ // Phase
+ const phase = PHASES.find(p => daysPassed >= p.range[0] && daysPassed <= p.range[1]) || PHASES[PHASES.length - 1];
+ document.getElementById('phaseName').textContent = phase.name;
+ document.getElementById('phaseDesc').textContent = phase.desc;
+ document.getElementById('phaseCard').style.borderLeftColor = phase.color;
+ // Horizon sun position
+ const hour = now.getHours() + now.getMinutes() / 60;
+ // Map 5am-9pm to 5%-95% of width
+ const sunPct = Math.min(95, Math.max(5, ((hour - 5) / 16) * 90 + 5));
+ document.getElementById('sun').style.left = sunPct + '%';
+ const isEvening = hour >= 17;
+ const isMorning = hour < 12;
+ document.getElementById('horizonLabel').textContent = isMorning
+   ? 'good morning, explorer'
+   : isEvening ? 'how did today go?'
+   : 'the day is yours';
+ // Auto-set mode based on time
+ if (isEvening) setMode('evening');
+ else setMode('morning');
+ // Pillars
+ renderPillars();
+ // Log
+ renderLog();
+ // Question rotation by day of year
+ const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+ window._qIndex = dayOfYear % 5;
+ updateQuestion();
+}
+function setMode(m) {
+ mode = m;
+ document.getElementById('btnMorning').classList.toggle('active', m === 'morning');
+ document.getElementById('btnEvening').classList.toggle('active', m === 'evening');
+ document.getElementById('ritualInput').value = '';
+ updateQuestion();
+}
+function updateQuestion() {
+ const qs = mode === 'morning' ? MORNING_QS : EVENING_QS;
+ document.getElementById('ritualQ').textContent = '"' + qs[window._qIndex] + '"';
+}
+function renderPillars() {
+ const wrap = document.getElementById('pillarsWrap');
+ wrap.innerHTML = PILLARS.map(p => {
+   const key = todayKey + '_' + p.id;
+   const done = checks[key];
+   const ideas = inboxFor(p.id);
+   const countBadge = ideas.length ? `<span class="inbox-count">${ideas.length}</span>` : '';
+   let feed;
+   if (ideas.length) {
+     feed = `<div class="inbox-feed">` + ideas.map(it => `
+<div class="inbox-item">
+<div class="inbox-item-text">${escapeHtml(it.text)}</div>
+<button class="inbox-done" title="Done — move out of inbox" onclick="inboxDone('${it.id}')">✓</button>
+</div>`).join('') + `</div>`;
+   } else {
+     feed = `<div class="inbox-empty">Nothing tagged <b>${PILLAR_TAGS[p.id]}</b> waiting. Capture one in Monkey Mind.</div>`;
+   }
+   return `
+<div class="pillar-block">
+<div class="pillar-head">
+<div class="pillar-icon">${p.icon}</div>
+<div class="pillar-info">
+<div class="pillar-name">${p.name}${countBadge}</div>
+<div class="pillar-note">${p.note}</div>
+</div>
+<div class="pillar-check ${done ? 'done' : ''}" onclick="togglePillar('${key}')" id="check_${key}">${done ? '✓' : ''}</div>
+</div>
+${feed}
+</div>`;
+ }).join('');
+}
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function togglePillar(key) {
+ checks[key] = !checks[key];
+ saveExplorerData();
+ renderPillars();
+ if (checks[key]) showToast('Logged ✓');
+}
+function saveEntry() {
+ const text = document.getElementById('ritualInput').value.trim();
+ if (!text) return;
+ const entry = {
+   date: todayKey,
+   mode,
+   text,
+   time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+ };
+ entries.unshift(entry);
+ saveExplorerData();
+ document.getElementById('ritualInput').value = '';
+ renderLog();
+ showToast(mode === 'morning' ? 'Intention set. Go.' : 'Day logged. Rest well.');
+}
+function renderLog() {
+ const recent = entries.slice(0, 14);
+ if (recent.length === 0) {
+   document.getElementById('logSection').style.display = 'none';
+   return;
+ }
+ document.getElementById('logSection').style.display = 'block';
+ document.getElementById('logEntries').innerHTML = recent.map(e => `
+<div class="log-entry ${e.mode}">
+<div class="log-meta">${e.date} · ${e.mode === 'morning' ? '🌅' : '🌙'} ${e.time}</div>
+<div class="log-text">${e.text}</div>
+</div>
+ `).join('');
+}
+function showToast(msg) {
+ const t = document.getElementById('toast');
+ t.textContent = msg;
+ t.classList.add('show');
+ setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── ECOSYSTEM BOOT / GATE ────────────────────────────────────────────────────
+const gate = document.getElementById('gate');
+const gateCode = document.getElementById('gateCode');
+const gateBtn = document.getElementById('gateBtn');
+const gateErr = document.getElementById('gateErr');
+
+// Seamless nav: carry nothing but the shared code already lives in localStorage.
+document.getElementById('navMonkey').href = window.MONKEY_MIND_URL || '#';
+
+document.getElementById('syncSwitch').onclick = () => {
+ try { localStorage.removeItem(CODE_KEY); } catch(e){}
+ syncCode = null; board = { items: [] }; entries = []; checks = {};
+ gateCode.value = '';
+ gate.style.display = 'flex';
+ gateCode.focus();
+};
+
+function configured(){
+ return cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY &&
+   cfg.SUPABASE_URL.indexOf('PASTE_') === -1 && window.supabase;
+}
+
+async function connect(code){
+ syncCode = code;
+ try { localStorage.setItem(CODE_KEY, code); } catch(e){}
+ sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+ gate.style.display = 'none';
+ await Promise.all([ loadBoard(), loadExplorerData() ]);
+}
+
+gateBtn.onclick = () => {
+ const c = gateCode.value.trim();
+ if (c.length < 4){ gateErr.textContent = 'Use at least 4 characters.'; return; }
+ connect(c);
+};
+gateCode.addEventListener('keydown', e => { if (e.key === 'Enter') gateBtn.click(); });
+
+// The dashboard (countdown, phase, ritual, pillars) renders immediately —
+// the inbox feeds fill in once the shared board loads.
+init();
+
+if (!configured()){
+ gate.style.display = 'none';
+ syncStatus('err', 'not configured');
+} else {
+ let saved = null; try { saved = localStorage.getItem(CODE_KEY); } catch(e){}
+ if (saved){ connect(saved); }
+ else { gate.style.display = 'flex'; gateCode.focus(); }
+}
+
+</script>
+</body>
+</html>
